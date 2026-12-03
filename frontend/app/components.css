@@ -68,10 +68,23 @@
 }
 
 .brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
   margin: 0;
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--primary-text);
+}
+
+/* Logo icon: kept on a light tile so the deep-blue waves read in dark theme too */
+.brand-logo {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0.2rem;
+  border-radius: 0.5rem;
+  background: var(--logo-tile);
 }
 
 .toolbar {
