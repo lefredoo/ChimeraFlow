@@ -77,7 +77,6 @@ backend/
 ├── main.py                 # application FastAPI
 ├── alembic.ini             # configuration Alembic
 ├── Dockerfile              # cibles base, test et runtime
-├── spike_access.py         # script de test de lecture d'un .mdb
 ├── requirements.txt        # dépendances d'exécution (Python 3.13)
 └── requirements-dev.txt    # outils de test et de lint
 ```

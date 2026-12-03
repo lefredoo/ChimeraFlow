@@ -66,7 +66,7 @@ CMD ["python", "-m", "pytest", "tests", "-q"]
 # carry them (the .dockerignore applies to every stage, the test stage needs tests).
 FROM base AS source
 COPY . .
-RUN rm -rf tests requirements-dev.txt pytest.ini ruff.toml spike_access.py README.md Dockerfile docker-entrypoint.sh
+RUN rm -rf tests requirements-dev.txt pytest.ini ruff.toml README.md Dockerfile docker-entrypoint.sh
 
 # Redis for the production compose: the Doppler CLI injects REDIS_PASSWORD.
 # Same static binary as the API image, so the version is pinned once above.

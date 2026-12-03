@@ -1,4 +1,7 @@
-﻿# Logs
+﻿# Owner debug notes (never tracked)
+.erreurs.md
+
+# Logs
 logs
 *.log
 npm-debug.log*
