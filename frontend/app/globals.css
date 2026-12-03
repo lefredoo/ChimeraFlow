@@ -20,8 +20,6 @@
   --bg-subtle: #e9ecef;
   --surface: #ffffff;
 
-  /* Light tile behind the deep-blue logo so it stays visible in every theme */
-  --logo-tile: #e8edf5;
   --primary: #2563eb;
   --primary-hover: #1d4ed8;
   --accent: #0ea5e9;
@@ -74,8 +72,6 @@
   --bg-subtle: #1a202c;
   --surface: #2d3748;
 
-  /* Deliberately light in dark theme: the logo waves are deep blue */
-  --logo-tile: #e8edf5;
   --success-text: #34d399;
   --error-text: #f87171;
   --primary-text: #93c5fd;
@@ -97,6 +93,16 @@
   --source-momo: #fcd34d;
 }
 
+/*
+ * Dark theme logo: the waves are deep blue and would sink into the night
+ * background. The filter shifts them to a light sky blue while keeping the
+ * lockup's shape (the wordmark recolors with them).
+ */
+:root[data-theme='dark'] .brand-logo,
+:root[data-theme='dark'] .login-logo {
+  filter: brightness(0) saturate(100%) invert(80%) sepia(50%) hue-rotate(185deg) saturate(400%);
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
@@ -106,8 +112,6 @@
     --bg-subtle: #1a202c;
     --surface: #2d3748;
 
-    /* Deliberately light in dark theme: the logo waves are deep blue */
-    --logo-tile: #e8edf5;
     --success-text: #34d399;
     --error-text: #f87171;
     --primary-text: #93c5fd;
@@ -127,6 +131,12 @@
     --source-access: #fda4af;
     --source-whatsapp: #5eead4;
     --source-momo: #fcd34d;
+  }
+
+  /* Dark theme logo, no-JS variant (see the [data-theme='dark'] rule above) */
+  :root:not([data-theme]) .brand-logo,
+  :root:not([data-theme]) .login-logo {
+    filter: brightness(0) saturate(100%) invert(80%) sepia(50%) hue-rotate(185deg) saturate(400%);
   }
 }
 
@@ -224,14 +234,11 @@ body {
   color: var(--text-secondary);
 }
 
-/* Full logo (icon + wordmark) above the login hero */
+/* Full logo (icon + wordmark) above the login hero, no container around it */
 .login-logo {
   width: 14rem;
   height: auto;
   margin: 0 auto 0.75rem;
-  padding: 0.75rem;
-  border-radius: 1rem;
-  background: var(--logo-tile);
 }
 
 .panel {
