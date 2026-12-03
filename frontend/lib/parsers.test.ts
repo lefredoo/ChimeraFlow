@@ -7,6 +7,7 @@ import {
   parseExecutionSummary,
   parseNormalizeResult,
   parseRecordCounts,
+  parseRules,
   parseSources,
 } from "./parsers";
 
@@ -59,6 +60,43 @@ describe("isRule", () => {
 
   it("should accept a stored rule", () => {
     const stored = { ...DRAFT, version: 1, status: "active", created_at: "2026-11-10T09:00:00", updated_at: "2026-11-10T09:00:00" };
+    expect(isRule(stored)).toBe(true);
+  });
+
+  it("should accept a stored rule whose conditions have null optional fields (backend Pydantic serialization)", () => {
+    // Pydantic model_dump(mode='json') serializes unset Optional fields as null, not undefined.
+    // Before the fix, isCondition rejected { ref: null, tolerance_pct: null }, making isRule
+    // return false for every rule with where conditions → "unexpected format" on the /rules tab.
+    const stored = {
+      ...DRAFT,
+      version: 1,
+      status: "active",
+      created_at: "2026-11-10T09:00:00",
+      updated_at: "2026-11-10T09:00:00",
+      joins: [
+        {
+          ...DRAFT.joins[0],
+          where: [{ field: "qty_stock", op: "lt", value: 10, ref: null, tolerance_pct: null }],
+        },
+      ],
+    };
+    expect(isRule(stored)).toBe(true);
+  });
+
+  it("should accept a stored rule with a ref condition whose value is null", () => {
+    const stored = {
+      ...DRAFT,
+      version: 1,
+      status: "active",
+      created_at: "2026-11-10T09:00:00",
+      updated_at: "2026-11-10T09:00:00",
+      joins: [
+        {
+          ...DRAFT.joins[0],
+          where: [{ field: "Prix_Unitaire", op: "gt", ref: "access.prix_achat", tolerance_pct: 10, value: null }],
+        },
+      ],
+    };
     expect(isRule(stored)).toBe(true);
   });
 });
@@ -142,5 +180,44 @@ describe("parseNormalizeResult", () => {
 
   it("should reject a comparison without score", () => {
     expect(parseNormalizeResult({ ...forms, comparisons: [{ ...forms, matched: true }] })).toBeUndefined();
+  });
+});
+
+describe("parseRules", () => {
+  const STORED_RULE = {
+    ...DRAFT,
+    version: 1,
+    status: "active",
+    created_at: "2026-11-10T09:00:00",
+    updated_at: "2026-11-10T09:00:00",
+  };
+
+  it("should parse a plain array of stored rules", () => {
+    expect(parseRules([STORED_RULE])).toHaveLength(1);
+  });
+
+  it("should return undefined for a non-array response (e.g. wrapped object)", () => {
+    // Regression guard: if the backend ever wrapped the list, the error would surface here
+    expect(parseRules({ rules: [STORED_RULE] })).toBeUndefined();
+  });
+
+  it("should parse a rules list that contains rules with null condition fields (bug regression)", () => {
+    // Before fix: parseRules returned undefined when any rule had { ref: null, tolerance_pct: null }
+    // in a where condition, because Pydantic model_dump serializes unset Optional fields as null.
+    const ruleWithNullFields = {
+      ...STORED_RULE,
+      joins: [
+        {
+          ...DRAFT.joins[0],
+          where: [{ field: "qty_stock", op: "lt", value: 10, ref: null, tolerance_pct: null }],
+        },
+      ],
+    };
+    expect(parseRules([ruleWithNullFields])).toBeDefined();
+    expect(parseRules([ruleWithNullFields])).toHaveLength(1);
+  });
+
+  it("should return undefined when any rule is malformed", () => {
+    expect(parseRules([STORED_RULE, { id: "bad" }])).toBeUndefined();
   });
 });

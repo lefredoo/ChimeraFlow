@@ -66,13 +66,15 @@ export function isJsonValue(value: unknown, depth = 0): value is JsonValue {
 }
 
 function isCondition(value: unknown): boolean {
+  // The backend serializes optional WhereCondition fields (ref, tolerance_pct, value)
+  // as JSON null when unset (Pydantic model_dump). Accept null alongside undefined.
   return (
     isRecord(value) &&
     typeof value.field === "string" &&
     isOperator(value.op) &&
-    (value.value === undefined || isJsonValue(value.value)) &&
-    (value.ref === undefined || typeof value.ref === "string") &&
-    (value.tolerance_pct === undefined || typeof value.tolerance_pct === "number")
+    (value.value === undefined || value.value === null || isJsonValue(value.value)) &&
+    (value.ref === undefined || value.ref === null || typeof value.ref === "string") &&
+    (value.tolerance_pct === undefined || value.tolerance_pct === null || typeof value.tolerance_pct === "number")
   );
 }
 

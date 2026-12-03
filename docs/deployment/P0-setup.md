@@ -16,7 +16,7 @@
 - ✓ Journalisation standard (`logging.basicConfig`, format texte)
 - ✓ Configuration CORS (liste blanche)
 - ✓ Base de tests
-- ✓ Script de test `spike_access.py` pour la lecture des fichiers .mdb
+- ✓ Script de test Access pour la lecture des fichiers .mdb (terminé, supprimé du dépôt après P1)
 
 ### Frontend (Next.js)
 - ✓ Page d'accueil de test qui appelle `GET /health` de l'API
@@ -123,12 +123,7 @@ docker compose down
 
 **Statut :** réalisé. `data/STOCK_ZOBO.mdb` existe, et la table `Articles` est lue par le lecteur Python `access-parser` (`backend/tests/test_access_readers.py`).
 
-```powershell
-cd backend
-.venv\Scripts\python.exe spike_access.py
-```
-
-**Choix retenu :** `access-parser` pour le développement sous Windows, `mdbtools` (CLI `mdb-export`) dans l'image Docker de production. Les deux lecteurs sont comparés quand `mdb-export` est installé (tests sautés sinon).
+Le script de spike a été supprimé du dépôt après validation en P1 ; la couverture est assurée par les tests de connecteurs.
 
 ---
 
@@ -136,7 +131,7 @@ cd backend
 
 - [x] Trois specs présentes dans `.kiro/specs/`
 - [x] Fichiers de données synthétiques présents dans `data/`
-- [x] Script de test Access présent (`backend/spike_access.py`)
+- [x] Lecture Access validée en P1 (`backend/tests/test_access_readers.py`)
 - [ ] `docker compose up -d` démarre sans erreur (non vérifié dans ce document)
 - [ ] `curl http://localhost:8000/health` renvoie 200 (non vérifié dans ce document)
 - [ ] La page d'accueil affiche l'état de l'API (non vérifié dans ce document)

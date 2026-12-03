@@ -183,6 +183,18 @@ Lit les records de toutes les sources.
 - **Réponse 200** : `{"source": "<nom>", "count": <int>, "records": [UnifiedRecord...]}`
 - **Erreurs** : 404 `source_not_found` ; 500 `source_fetch_failed`.
 
+### POST /api/v1/sources/{source}/upload
+Remplace le fichier de données d'une source par un fichier uploadé.
+
+- **Paramètre de chemin** : `source` ∈ `excel`, `access`, `whatsapp`, `momo`.
+- **Corps** : `multipart/form-data`, champ `file` (fichier unique).
+- **Extension attendue par source** : `excel` → `.xlsx`, `access` → `.mdb`, `whatsapp` → `.txt`, `momo` → `.csv`. La comparaison est insensible à la casse.
+- **Taille maximale** : 10 Mo.
+- **Limite** : `RATE_LIMIT_PER_IP` par IP et par fenêtre (même limiteur que les autres mutations).
+- **Auth** : Bearer token requis.
+- **Réponse 200** : `{"source": "<nom>", "filename": "<nom canonique>", "size_bytes": <int>, "timestamp": "<ISO 8601 UTC>"}`. Le fichier est écrit à `DATA_DIR/<nom canonique>` (jamais au nom uploadé).
+- **Erreurs** : 400 `source_invalid_extension` ; 404 `source_not_found` ; 413 `source_file_too_large` (taille > 10 Mo) ; 401 ; 429 ; 503 `rate_limit_unavailable`.
+
 **UnifiedRecord** : `id`, `source`, `source_ref`, `timestamp`, `lang`, `entities` (`{type, raw, norm}`), `payload` (champs d'origine de la source).
 
 ---

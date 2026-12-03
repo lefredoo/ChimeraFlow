@@ -32,6 +32,8 @@ AUTH_INVALID_CREDENTIALS = "auth_invalid_credentials"
 AUTH_REQUIRED = "auth_required"
 AUTH_TOKEN_INVALID = "auth_token_invalid"
 AUTH_TOKEN_EXPIRED = "auth_token_expired"
+SOURCE_INVALID_EXTENSION = "source_invalid_extension"
+SOURCE_FILE_TOO_LARGE = "source_file_too_large"
 
 
 def validation_error_handler(_request: Request, exc: Exception) -> JSONResponse:
