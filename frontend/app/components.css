@@ -78,13 +78,11 @@
   color: var(--primary-text);
 }
 
-/* Logo icon: kept on a light tile so the deep-blue waves read in dark theme too */
+/* Logo lockup (icon + wordmark) in the shell bar, no container around it */
 .brand-logo {
-  width: 2.25rem;
-  height: 2.25rem;
-  padding: 0.2rem;
-  border-radius: 0.5rem;
-  background: var(--logo-tile);
+  display: block;
+  height: 3.25rem;
+  width: auto;
 }
 
 .toolbar {

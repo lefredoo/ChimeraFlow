@@ -49,9 +49,14 @@ function Shell({ children }: Readonly<{ children: React.ReactNode }>) {
       </a>
       <header className="shell-header">
         <div className="shell-bar">
-          <p className="brand font-display">
-            <Image src="/logo-icon.png" alt="" width={512} height={512} className="brand-logo" />
-            {t("home.title")}
+          <p className="brand">
+            <Image
+              src="/logo-full.png"
+              alt="ChimeraFlow"
+              width={628}
+              height={382}
+              className="brand-logo"
+            />
           </p>
           <div className="toolbar">
             <LocaleSwitcher />
