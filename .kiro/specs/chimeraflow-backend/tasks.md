@@ -98,4 +98,7 @@ Rappel : Passer le dépôt GitHub en public avant la soumission (3 déc.)
 ## Hors plan : dette à traiter
 
 - [x] Sécurité : authentification de tous les endpoints `/api/v1` (jeton Bearer, compte de démonstration) et page `/login` (`api-spec.md` §2.1 et §6, résidus dans TECH_DEBT)
+- [x] Upload de fichier par source : `POST /api/v1/sources/{source}/upload` (multipart, 10 Mo, extension validée, rate-limited, auth) — `backend/api/upload.py`, `backend/tests/test_upload.py`
+- [x] Correction bug « format inattendu » sur l'onglet /rules : `isCondition` dans `frontend/lib/parsers.ts` rejetait les conditions dont Pydantic sérialisait `ref` et `tolerance_pct` à `null` — `frontend/lib/parsers.ts`, `frontend/lib/parsers.test.ts`
+- [x] Interface Sources avec upload : page `/sources`, composant `SourceUploadCard` (drag-and-drop, aria-live, accessible), service `upload-service.ts`, i18n FR/EN — `frontend/app/sources/page.tsx`, `frontend/components/source-upload-card.tsx`, `frontend/components/sources-view.tsx`, `frontend/lib/services/upload-service.ts`
 - [ ] Voir `docs/decisions/TECH_DEBT.md` pour la liste complète, avec impact et fichiers

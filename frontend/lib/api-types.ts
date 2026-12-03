@@ -133,3 +133,11 @@ export interface NormalizeComparison extends NormalizedForms {
 export interface NormalizeResult extends NormalizedForms {
   comparisons: NormalizeComparison[];
 }
+
+/** Response from `POST /api/v1/sources/{source}/upload`. */
+export interface UploadResult {
+  source: string;
+  filename: string;
+  size_bytes: number;
+  timestamp: string;
+}
