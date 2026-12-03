@@ -20,6 +20,8 @@
   --bg-subtle: #e9ecef;
   --surface: #ffffff;
 
+  /* Light tile behind the deep-blue logo so it stays visible in every theme */
+  --logo-tile: #e8edf5;
   --primary: #2563eb;
   --primary-hover: #1d4ed8;
   --accent: #0ea5e9;
@@ -72,6 +74,8 @@
   --bg-subtle: #1a202c;
   --surface: #2d3748;
 
+  /* Deliberately light in dark theme: the logo waves are deep blue */
+  --logo-tile: #e8edf5;
   --success-text: #34d399;
   --error-text: #f87171;
   --primary-text: #93c5fd;
@@ -102,6 +106,8 @@
     --bg-subtle: #1a202c;
     --surface: #2d3748;
 
+    /* Deliberately light in dark theme: the logo waves are deep blue */
+    --logo-tile: #e8edf5;
     --success-text: #34d399;
     --error-text: #f87171;
     --primary-text: #93c5fd;
@@ -216,6 +222,16 @@ body {
   margin: 0 0 0.5rem;
   font-size: 1.125rem;
   color: var(--text-secondary);
+}
+
+/* Full logo (icon + wordmark) above the login hero */
+.login-logo {
+  width: 14rem;
+  height: auto;
+  margin: 0 auto 0.75rem;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background: var(--logo-tile);
 }
 
 .panel {

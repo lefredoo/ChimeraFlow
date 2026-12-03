@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -48,7 +49,10 @@ function Shell({ children }: Readonly<{ children: React.ReactNode }>) {
       </a>
       <header className="shell-header">
         <div className="shell-bar">
-          <p className="brand font-display">{t("home.title")}</p>
+          <p className="brand font-display">
+            <Image src="/logo-icon.png" alt="" width={512} height={512} className="brand-logo" />
+            {t("home.title")}
+          </p>
           <div className="toolbar">
             <LocaleSwitcher />
             <ThemeToggle />
