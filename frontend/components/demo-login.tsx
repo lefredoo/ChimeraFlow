@@ -31,8 +31,11 @@ function errorMessage(
  * The demo entry point: one button that signs the visitor in with the public
  * demo account. It is the only way in, so it lives on the landing page and on
  * the login page.
+ *
+ * In compact mode the error message is hidden visually but still announced to
+ * screen readers via an aria-live region.
  */
-export function DemoLoginButton() {
+export function DemoLoginButton({ compact = false }: Readonly<{ compact?: boolean }>) {
   const { state, signIn } = useAuth();
   const { t } = useI18n();
   const router = useRouter();
@@ -73,9 +76,16 @@ export function DemoLoginButton() {
         {submitting ? t("login.submitting") : t("login.demo.button")}
       </button>
       {/* Always mounted: a live region must exist before its text changes to be announced */}
-      <p id={errorId} className="form-error" role="alert">
-        {error}
-      </p>
+      {!compact && (
+        <p id={errorId} className="form-error" role="alert">
+          {error}
+        </p>
+      )}
+      {compact && (
+        <span id={errorId} className="sr-only" role="alert">
+          {error}
+        </span>
+      )}
     </div>
   );
 }

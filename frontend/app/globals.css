@@ -514,6 +514,44 @@ body {
   gap: 0.5rem;
 }
 
+.landing-footer {
+  border-top: 1px solid var(--border);
+  margin-top: 1rem;
+}
+
+.landing-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.75rem;
+  padding: 1.25rem 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.landing-footer-org {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.landing-footer-link {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.landing-footer-link:hover {
+  text-decoration: underline;
+}
+
+.landing-footer-sep {
+  opacity: 0.4;
+}
+
+.landing-footer-built {
+  font-style: italic;
+}
+
 /* Stripped-down login screen */
 .login-content .login-title {
   margin: 1.5rem 0 0.5rem;

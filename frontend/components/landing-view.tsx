@@ -48,11 +48,7 @@ export function LandingView() {
             />
           </p>
           <div className="toolbar">
-            {/* Anchor link: keeps the demo login state (and its error alert) in
-                the CTA section below instead of duplicating it in the header. */}
-            <a href="#landing-cta" className="button button-primary">
-              {t("login.demo.button")}
-            </a>
+            <DemoLoginButton compact />
             <PreferencesRow />
           </div>
         </div>
@@ -91,13 +87,19 @@ export function LandingView() {
           </div>
         </section>
 
-        <section id="landing-cta" className="landing-cta glass-panel" aria-labelledby="landing-cta-heading">
-          <h2 id="landing-cta-heading" className="section-title">
-            {t("landing.cta.title")}
-          </h2>
-          <p className="landing-cta-lead text-secondary">{t("landing.cta.lead")}</p>
-          <DemoLoginButton />
-        </section>
+        <footer className="landing-footer">
+          <div className="landing-footer-inner">
+            <span className="landing-footer-org">{t("landing.footer.org")}</span>
+            <span className="landing-footer-sep" aria-hidden="true">·</span>
+            <a href="https://linguasolution.com" className="landing-footer-link" target="_blank" rel="noopener noreferrer">{t("landing.footer.site")}</a>
+            <span className="landing-footer-sep" aria-hidden="true">·</span>
+            <a href="https://github.com/lefredoo/ChimeraFlow" className="landing-footer-link" target="_blank" rel="noopener noreferrer">{t("landing.footer.repo")}</a>
+            <span className="landing-footer-sep" aria-hidden="true">·</span>
+            <span>{t("landing.footer.license")}</span>
+            <span className="landing-footer-sep" aria-hidden="true">·</span>
+            <span className="landing-footer-built">{t("landing.footer.built")}</span>
+          </div>
+        </footer>
       </div>
     </main>
   );
