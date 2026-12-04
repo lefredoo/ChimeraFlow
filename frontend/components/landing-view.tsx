@@ -47,7 +47,14 @@ export function LandingView() {
               className="brand-logo"
             />
           </p>
-          <PreferencesRow />
+          <div className="toolbar">
+            {/* Anchor link: keeps the demo login state (and its error alert) in
+                the CTA section below instead of duplicating it in the header. */}
+            <a href="#landing-cta" className="button button-primary">
+              {t("login.demo.button")}
+            </a>
+            <PreferencesRow />
+          </div>
         </div>
 
         <header className="landing-hero">
@@ -84,7 +91,7 @@ export function LandingView() {
           </div>
         </section>
 
-        <section className="landing-cta glass-panel" aria-labelledby="landing-cta-heading">
+        <section id="landing-cta" className="landing-cta glass-panel" aria-labelledby="landing-cta-heading">
           <h2 id="landing-cta-heading" className="section-title">
             {t("landing.cta.title")}
           </h2>
