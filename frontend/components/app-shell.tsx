@@ -50,7 +50,7 @@ function Shell({ children }: Readonly<{ children: React.ReactNode }>) {
       </a>
       <header className="shell-header">
         <div className="shell-bar">
-          <p className="brand">
+          <Link href={DASHBOARD_PATH} className="brand" aria-label={t("nav.home")}>
             <Image
               src="/logo-full.png"
               alt="ChimeraFlow"
@@ -58,7 +58,7 @@ function Shell({ children }: Readonly<{ children: React.ReactNode }>) {
               height={382}
               className="brand-logo"
             />
-          </p>
+          </Link>
           <div className="toolbar">
             <LocaleSwitcher />
             <ThemeToggle />
@@ -83,6 +83,19 @@ function Shell({ children }: Readonly<{ children: React.ReactNode }>) {
       <main id={MAIN_ID} className="page-content" tabIndex={-1}>
         {children}
       </main>
+      <footer className="app-footer">
+        <div className="app-footer-inner">
+          <span className="app-footer-org">{t("landing.footer.org")}</span>
+          <span className="app-footer-sep" aria-hidden="true">·</span>
+          <a href="https://linguasolution.com" className="app-footer-link" target="_blank" rel="noopener noreferrer">{t("landing.footer.site")}</a>
+          <span className="app-footer-sep" aria-hidden="true">·</span>
+          <a href="https://github.com/lefredoo/ChimeraFlow" className="app-footer-link" target="_blank" rel="noopener noreferrer">{t("landing.footer.repo")}</a>
+          <span className="app-footer-sep" aria-hidden="true">·</span>
+          <span>{t("landing.footer.license")}</span>
+          <span className="app-footer-sep" aria-hidden="true">·</span>
+          <span className="app-footer-built">{t("landing.footer.built")}</span>
+        </div>
+      </footer>
     </div>
   );
 }
