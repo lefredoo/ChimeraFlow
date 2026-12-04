@@ -204,6 +204,8 @@ body {
 /* Page layout (mobile-first) */
 .page {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   padding: 1.5rem;
   background: linear-gradient(135deg, var(--page-gradient-from), var(--page-gradient-to));
 }
@@ -592,3 +594,12 @@ body {
     transform: none;
   }
 }
+
+/* App shell footer */
+.app-footer { border-top: 1px solid var(--border); margin-top: auto; }
+.app-footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 0.75rem; padding: 1rem 1.5rem; font-size: 0.8125rem; color: var(--text-secondary); }
+.app-footer-org { font-weight: 600; color: var(--text-primary); }
+.app-footer-link { color: var(--primary); text-decoration: none; }
+.app-footer-link:hover { text-decoration: underline; }
+.app-footer-sep { opacity: 0.4; }
+.app-footer-built { font-style: italic; }

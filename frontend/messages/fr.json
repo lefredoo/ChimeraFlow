@@ -10,6 +10,7 @@
   "common.yes": "oui",
   "common.no": "non",
   "common.unknown": "inconnu",
+  "nav.home": "Accueil",
   "nav.label": "Navigation principale",
   "nav.dashboard": "Tableau de bord",
   "nav.rules": "Règles",
