@@ -18,6 +18,15 @@ Chronological history of architectural and technical decisions.
 
 ---
 
+## [2026-12-04] Page d'accueil publique, tableau de bord sur /dashboard, login réduit au bouton démo
+
+**Context**: La racine `/` était le tableau de bord derrière authentification : un visiteur non connecté ne voyait jamais ce que fait l'outil. Le propriétaire veut une page d'accueil qui explique le produit (mini-FAQ), le logo en haut à gauche, et un écran de connexion réduit au seul bouton « Entrer dans la démo ».
+**Decision**: `/` devient une landing publique (logo en haut à gauche, sources, FAQ en `<details>` natif, CTA) ; le tableau de bord passe sur `/dashboard` ; `LoginForm` (identifiants + révélation) est remplacé par un `DemoLoginButton` unique partagé entre la landing et `/login`. Routes centralisées dans `lib/routes.ts`.
+**Alternatives rejected**: CTA de la landing pointant vers `/login` (double clic inutile) ; garder le formulaire manuel (un seul compte démo existe, le rendait inutile).
+**Consequences**: Les clés i18n du formulaire manuel sont supprimées ; `RequireAuth` redirige toujours vers `/login`, qui redirige vers `/dashboard` après connexion. `home.title` devient inutilisé.
+**AGENTS.md rule concerned**: §4 (texte i18n uniquement), §6 (logique dans lib/)
+
+---
 ## [2026-11-17] Redis réel en CI et écart de prix indéfini refusé par l'interpréteur
 **Context**: Le limiteur, le compteur de dépense LLM et le délai d'alerte n'étaient testés qu'avec des faux ; la propriété P6 (pas de fabrication) n'était que partielle.
 **Decision**: Service `redis:7-alpine` dans le job backend de la CI, `REDIS_TEST_URL` (base 15, vidée avant et après chaque test, jamais la base 0), tests marqués `redis` sautés sans la variable et étape CI qui échoue si un test est sauté. P6 : propriété Hypothesis sur règles et records générés, avec un oracle indépendant du rendu. Elle a trouvé `_gap_pct` : `OverflowError` sur un entier hors de la plage des flottants (toute la règle échouait) et écart infini (JSON invalide). Un écart non représentable est désormais indéfini, donc la condition n'est pas satisfaite (comme une référence nulle).

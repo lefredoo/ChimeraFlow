@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import type { MessageKey } from "../lib/i18n";
+import { DASHBOARD_PATH } from "../lib/routes";
 import { useI18n } from "./locale-provider";
 import { LocaleSwitcher, ThemeToggle } from "./preferences-bar";
 import { RequireAuth } from "./require-auth";
@@ -16,7 +17,7 @@ interface NavItem {
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
-  { href: "/", label: "nav.dashboard" },
+  { href: DASHBOARD_PATH, label: "nav.dashboard" },
   { href: "/sources", label: "nav.sources" },
   { href: "/rules", label: "nav.rules" },
   { href: "/correlations", label: "nav.correlations" },
@@ -26,7 +27,7 @@ const NAV_ITEMS: readonly NavItem[] = [
 export const MAIN_ID = "main";
 
 function isCurrent(pathname: string, href: string): boolean {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 /** Language and theme switches, for pages without the navigation (login). */

@@ -3,10 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
+import { LOGIN_PATH } from "../lib/routes";
 import { useAuth } from "./auth-provider";
 import { useI18n } from "./locale-provider";
-
-export const LOGIN_PATH = "/login";
 
 /**
  * Render the children only for a signed-in user; send everyone else to the
