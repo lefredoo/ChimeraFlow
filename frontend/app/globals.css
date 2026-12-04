@@ -405,6 +405,140 @@ body {
   gap: 0.75rem 1rem;
 }
 
+/* Public landing page: brand top-left, hero, sources, FAQ, demo entry */
+.landing-content {
+  gap: 2.5rem;
+}
+
+.landing-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 1rem;
+}
+
+.landing-title {
+  margin: 0;
+  font-size: 2.25rem;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--primary-text);
+}
+
+.landing-tagline {
+  margin: 0;
+  max-width: 44rem;
+  font-size: 1.125rem;
+  color: var(--text-secondary);
+}
+
+.landing-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.landing-sources {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-source {
+  padding: 1rem;
+  border-radius: 0.75rem;
+}
+
+.landing-source-name {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+}
+
+.landing-source-description {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.faq-item {
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+}
+
+.faq-question {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.faq-answer {
+  margin: 0.5rem 0 0;
+}
+
+.landing-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  border-radius: 1rem;
+}
+
+.landing-cta-lead {
+  margin: 0;
+}
+
+.landing-cta .button {
+  padding: 0.75rem 1.5rem;
+  font-size: 1.05rem;
+}
+
+.demo-login {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+/* Stripped-down login screen */
+.login-content .login-title {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.login-subtitle {
+  margin: 0 0 1rem;
+}
+
+@media (min-width: 640px) {
+  .landing-sources {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 768px) {
+  .landing-title {
+    font-size: 3rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .landing-sources {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+
 @media (prefers-reduced-motion: reduce) {
   .button {
     transition: none;

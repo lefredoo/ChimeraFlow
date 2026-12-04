@@ -1,10 +1,5 @@
-import { AppPage } from "../components/app-shell";
-import { Dashboard } from "../components/dashboard";
+import { LandingView } from "../components/landing-view";
 
 export default function Home() {
-  return (
-    <AppPage>
-      <Dashboard />
-    </AppPage>
-  );
+  return <LandingView />;
 }
