@@ -3,7 +3,7 @@
 
 setup:
   project: chimeraflow
-  config: dev
+  config: prd
 
 # Development environment
 dev:
