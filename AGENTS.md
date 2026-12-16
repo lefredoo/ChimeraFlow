@@ -472,3 +472,30 @@ A missing required variable stops the process at startup. There is no `.env.exam
 ---
 
 _This document is the single source of truth for development standards. Keep it updated as the project evolves._
+
+## Trafic de bots et Turnstile
+
+Constaté le 2026-12-16 par lecture du code et des noms de variables Doppler (aucune valeur lue). Concours en cours, `main` gelé : aucun réglage Cloudflare appliqué, seulement des propositions.
+
+**État**
+- Widget : aucun. `siteverify` : aucun appel. Pas de variable Turnstile dans Doppler `chimeraflow` (`prd`).
+- Points d'entrée publics : `frontend/app/login` (`login-view`, `demo-login`), authentification du `backend/auth`.
+- Hôtes : `chimeraflow.linguasolution.com`, `chimeraflow-api.linguasolution.com`, `chimeraflow-mcp.linguasolution.com`, dans la zone `linguasolution.com` partagée avec `ls-llc`.
+
+**À faire (après le concours, sur `dev`)**
+- Ajouter le widget à la page de connexion et la vérification `siteverify` en fail-closed côté backend ; créer le widget Turnstile et poser ses clés dans Doppler `chimeraflow`.
+- Limitation de débit par IP sur la connexion, sans toucher à l'API ni au MCP (clients non interactifs).
+- Aucun réglage de zone `linguasolution.com` qui touche ces hôtes avant la fin du concours.
+
+**Chemins à protéger** : `/login`, route d'authentification de `chimeraflow-api`.
+
+**Exclusions à respecter** (aucune règle WAF, de limitation de débit, Bot Fight Mode ni challenge sur ces flux) :
+- webhooks entrants : Stripe, RevenueCat, Shopify, MTN, Orange, Telegram, GitHub, Supabase, Vercel ;
+- Cloudflare for SaaS (`custom.sabora.app`) et les domaines clients de Sabora ;
+- supervision : uptime et `smoke-prod` ;
+- API appelées par les apps mobiles ou par d'autres services (aucun challenge interactif possible) : limitation de débit par IP sans challenge, seulement après avoir relevé les IP de sortie ;
+- crawlers légitimes : tant que leur liste n'est pas établie, aucune règle sur le score de bot ni sur les user-agents.
+
+**Règle.** Tout nouveau formulaire public exige Turnstile avec vérification serveur `siteverify` en fail-closed : en production, un secret absent, un jeton absent, un jeton refusé ou une panne de vérification refusent la requête. La clé de site et le secret viennent de Doppler, jamais du dépôt.
+
+**Cloudflare, état au 2026-12-16.** Audit et règles non faits : `CF_API_TOKEN_E` n'est valide qu'entre le 2026-12-16T23:00Z et le 2026-12-17T22:59Z, Cloudflare le refuse avant (403 `Invalid access token`). Reprise : lancer `.cloudflare-backup\bots\audit-cf-bots.ps1` (racine du workspace, lecture seule), puis poser les règles listées dans `docs/audit-bots-cloudflare-2026-12-15.md` (racine du workspace). `TURNSTILE_ENFORCE` ne passe à `true` en production qu'une fois le widget déployé sur le web et sur le mobile.
