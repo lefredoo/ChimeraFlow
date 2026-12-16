@@ -189,3 +189,57 @@ describe("fetchCurrentUser", () => {
     await expect(fetchCurrentUser()).resolves.toEqual({ state: "error" });
   });
 });
+
+describe("login with Turnstile", () => {
+  beforeEach(() => {
+    vi.stubGlobal("fetch", vi.fn());
+    vi.stubGlobal("window", undefined);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("should post the token as turnstile_token when one is given", async () => {
+    vi.mocked(fetch).mockResolvedValue(jsonResponse({ access_token: "tok", expires_in: 3600 }));
+    const { login } = await loadModules();
+
+    await login("demo@example.test", "pw", 1_000, "cf-token");
+
+    const [, init] = vi.mocked(fetch).mock.calls[0];
+    expect(init?.body).toBe(
+      JSON.stringify({ email: "demo@example.test", password: "pw", turnstile_token: "cf-token" }),
+    );
+  });
+
+  it("should leave the field out of the request when no token is given", async () => {
+    vi.mocked(fetch).mockResolvedValue(jsonResponse({ access_token: "tok", expires_in: 3600 }));
+    const { login } = await loadModules();
+
+    await login("demo@example.test", "pw", 1_000, undefined);
+
+    const [, init] = vi.mocked(fetch).mock.calls[0];
+    expect(init?.body).toBe(JSON.stringify({ email: "demo@example.test", password: "pw" }));
+  });
+
+  it("should return verification_failed when the API answers 403", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      jsonResponse({ detail: { code: "turnstile_failed", message: "Bot verification failed" } }, 403),
+    );
+    const { login } = await loadModules();
+
+    await expect(login("demo@example.test", "pw", 1_000, "cf-token")).resolves.toEqual({
+      state: "verification_failed",
+    });
+  });
+
+  it("should return the generic error when the verification is unavailable (503)", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      jsonResponse({ detail: { code: "turnstile_unavailable", message: "Bot verification is unavailable" } }, 503),
+    );
+    const { login } = await loadModules();
+
+    await expect(login("demo@example.test", "pw", 1_000, "cf-token")).resolves.toEqual({ state: "error" });
+  });
+});

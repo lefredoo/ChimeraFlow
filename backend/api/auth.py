@@ -22,6 +22,9 @@ from api.errors import (
     AUTH_REQUIRED,
     AUTH_TOKEN_EXPIRED,
     AUTH_TOKEN_INVALID,
+    TURNSTILE_FAILED,
+    TURNSTILE_REQUIRED,
+    TURNSTILE_UNAVAILABLE,
     api_error,
     error_detail,
 )
@@ -35,6 +38,7 @@ from auth.tokens import (
     issue_token,
     verify_token,
 )
+from auth.turnstile import TurnstileFailure, verify_turnstile
 from schemas.auth import LoginRequest, MeResponse, TokenResponse
 
 logger = logging.getLogger(__name__)
@@ -84,6 +88,42 @@ def require_auth(
     return claims
 
 
+_TURNSTILE_REFUSALS = {
+    TurnstileFailure.TOKEN_MISSING: (403, TURNSTILE_REQUIRED, "Bot verification required"),
+    TurnstileFailure.REJECTED: (403, TURNSTILE_FAILED, "Bot verification failed"),
+    TurnstileFailure.SECRET_MISSING: (503, TURNSTILE_UNAVAILABLE, "Bot verification is unavailable"),
+    TurnstileFailure.UNAVAILABLE: (503, TURNSTILE_UNAVAILABLE, "Bot verification is unavailable"),
+}
+
+
+async def enforce_turnstile(request: Request, token: Optional[str]) -> None:
+    """Refuse the request unless its Turnstile token verifies. Does nothing when TURNSTILE_ENFORCE is off.
+
+    The visitor address sent to Cloudflare is `CF-Connecting-IP`, falling back to the socket peer.
+    The token is never logged.
+
+    Raises:
+        HTTPException: 403 `turnstile_required` / `turnstile_failed`, or 503 `turnstile_unavailable`
+            (secret missing in production, Cloudflare unreachable): fail-closed.
+    """
+    if not config.TURNSTILE_ENFORCE:
+        return
+    remote_ip = request.headers.get("cf-connecting-ip") or (request.client.host if request.client else None)
+    result = await verify_turnstile(
+        token,
+        remote_ip,
+        secret=config.TURNSTILE_SECRET_KEY,
+        production=config.NODE_ENV == "production",
+        expected_action="login",
+    )
+    if result.ok:
+        return
+    reason = result.reason or TurnstileFailure.UNAVAILABLE
+    logger.warning("Turnstile refused: %s %s", reason.value, ",".join(result.codes))
+    status_code, code, message = _TURNSTILE_REFUSALS[reason]
+    raise api_error(status_code, code, message)
+
+
 @router.post("/login", response_model=TokenResponse)
 @limiter.limit(login_limit)
 async def login(payload: LoginRequest, request: Request) -> TokenResponse:
@@ -92,9 +132,11 @@ async def login(payload: LoginRequest, request: Request) -> TokenResponse:
 
     Security:
     - Rate limited per IP (stricter than the other mutations)
+    - Turnstile token checked first when TURNSTILE_ENFORCE is on (fail-closed), before any hashing
     - Same 401 whether the email or the password is wrong
     - The password hash is computed even for an unknown email (constant work)
     """
+    await enforce_turnstile(request, payload.turnstile_token)
     matches = await anyio.to_thread.run_sync(
         credentials_match,
         payload.email,

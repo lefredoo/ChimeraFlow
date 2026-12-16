@@ -458,6 +458,7 @@ A missing required variable stops the process at startup. There is no `.env.exam
 - `BACKEND_LOG_LEVEL` — Logging level (root logger untouched when unset)
 - `RATE_LIMIT_NL_PER_IP` — Limit of `POST /api/v1/rules/from-text` per IP per window. When unset: `RATE_LIMIT_PER_IP // 5`, at least 1
 - `RATE_LIMIT_LOGIN_PER_IP` — Limit of `POST /api/v1/auth/login` per IP per window. When unset: `RATE_LIMIT_PER_IP // 2`, at least 3
+- `TURNSTILE_ENFORCE`, `TURNSTILE_SECRET_KEY` — Cloudflare Turnstile on `POST /api/v1/auth/login`. `TURNSTILE_ENFORCE` is `true` or `false` (unset or empty = `false`, anything else stops startup): when off, the login is unchanged and Cloudflare is never called. When `true` the check is fail-closed in production (missing secret, missing or refused token, or Cloudflare outage refuse the login). `TURNSTILE_SECRET_KEY` is read only when the flag is on; outside production an unset secret falls back to Cloudflare's public test secret. Not read by the MCP service
 - `TRUSTED_PROXIES` — Comma-separated IPs or CIDR networks of trusted reverse proxies (Traefik). `X-Forwarded-For` is read only from them. When unset, the TCP peer is the client
 - `CF_EMAIL_ACCOUNT_ID`, `CF_EMAIL_API_TOKEN`, `ALERT_EMAIL_FROM`, `ALERT_EMAIL_TO` — E-mail digest of new `warning`/`error` correlations after each execution, sent through the Cloudflare Email Service REST API (`POST /accounts/{id}/email/sending/send`; success = HTTP 2xx, `success: true` and at least one recipient in `result.delivered` or `result.queued`; a `permanent_bounces`-only result is a definitive failure, because Cloudflare answers 200 and `success: true` even when every recipient bounced). Enabled only when all four are set. `CF_EMAIL_ACCOUNT_ID` is the 32-hex Cloudflare account id; `CF_EMAIL_API_TOKEN` is a token with the "Email Sending: Edit" permission only. `ALERT_EMAIL_FROM` is an address or `Name <address>` on a sending domain onboarded in Cloudflare (e.g. `ChimeraFlow <notifications@mail.linguasolution.com>`); `ALERT_EMAIL_TO` is 1 to 5 comma-separated addresses. Malformed values stop startup (never echoed)
 - `ALERT_EMAIL_COOLDOWN_SECONDS` — Minimum delay between two alert e-mails (integer ≥ 60), enforced globally in Redis (`SET NX EX`, key `chimeraflow:alerts:cooldown`). **Required** when the four e-mail variables above are set (startup stops otherwise, no fallback); ignored when the e-mail alert is disabled. Without Redis, or when Redis fails, no e-mail is sent
@@ -468,6 +469,7 @@ A missing required variable stops the process at startup. There is no `.env.exam
 **Frontend (required at `next build`, read by `lib/config.ts` and `lib/demo-credentials.ts`):**
 - `NEXT_PUBLIC_API_URL` — Backend API base URL
 - `NEXT_PUBLIC_DEMO_LOGIN_EMAIL`, `NEXT_PUBLIC_DEMO_LOGIN_PASSWORD` — Demo account displayed on `/login`. Public by design (they ship in the client bundle): never a real credential, same values as `DEMO_LOGIN_EMAIL` and the password behind `DEMO_LOGIN_PASSWORD_HASH`
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY` — Optional, read by `lib/turnstile.ts`. Cloudflare Turnstile site key (public). Unset = no widget and no token sent (today's behavior). Set it together with the backend flag `TURNSTILE_ENFORCE`
 
 ---
 
@@ -475,15 +477,22 @@ _This document is the single source of truth for development standards. Keep it 
 
 ## Trafic de bots et Turnstile
 
-Constaté le 2026-12-16 par lecture du code et des noms de variables Doppler (aucune valeur lue). Concours en cours, `main` gelé : aucun réglage Cloudflare appliqué, seulement des propositions.
-
 **État**
-- Widget : aucun. `siteverify` : aucun appel. Pas de variable Turnstile dans Doppler `chimeraflow` (`prd`).
+- Code posé le 2026-12-17 sur `dev` (non déployé, `main` gelé), **inactif par défaut**. Vérification `siteverify` dans `backend/auth/turnstile.py`, branchée sur `POST /api/v1/auth/login` (`backend/api/auth.py`, `enforce_turnstile`, avant tout calcul de hachage, après la limitation par IP déjà en place). Widget dans `frontend/components/turnstile-widget.tsx`, monté par `DemoLoginButton` (page `/login` et landing). Tests : `backend/tests/test_turnstile.py`, `frontend/components/demo-login-turnstile.test.tsx`, `frontend/lib/services/auth-service.test.ts`.
+- Drapeau `TURNSTILE_ENFORCE` (backend), absent ou `false` : la connexion se comporte exactement comme avant (aucun appel à Cloudflare, le champ `turnstile_token` est ignoré). `true` : fail-closed. En production, secret absent ou panne de Cloudflare donnent 503 `turnstile_unavailable`, jeton absent 403 `turnstile_required`, jeton refusé 403 `turnstile_failed`. Hors production, un secret absent bascule sur le secret de test public de Cloudflare.
+- Variables (noms seulement) : `TURNSTILE_ENFORCE`, `TURNSTILE_SECRET_KEY` (backend), `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (build du site Vercel). Absentes de Doppler `chimeraflow` (`prd`) au 2026-12-17. Sans clé de site au build, le site n'affiche aucun widget et n'envoie aucun jeton.
+- Aucun challenge sur les clients automatiques : le MCP hébergé (`backend/mcp_http_main.py`, `chimeraflow-mcp`) ne lit aucune variable Turnstile (`--only-secrets` dans `docker-compose.prod.yml`) et ne passe par aucun middleware Turnstile ; les autres routes `/api/v1` sont protégées par jeton Bearer, sans challenge. Le drapeau ne concerne que `POST /api/v1/auth/login`.
 - Points d'entrée publics : `frontend/app/login` (`login-view`, `demo-login`), authentification du `backend/auth`.
 - Hôtes : `chimeraflow.linguasolution.com`, `chimeraflow-api.linguasolution.com`, `chimeraflow-mcp.linguasolution.com`, dans la zone `linguasolution.com` partagée avec `ls-llc`.
 
-**À faire (après le concours, sur `dev`)**
-- Ajouter le widget à la page de connexion et la vérification `siteverify` en fail-closed côté backend ; créer le widget Turnstile et poser ses clés dans Doppler `chimeraflow`.
+**Ordre d'activation (après le concours, `main` dégelé)**
+1. Créer le widget Turnstile (hôtes du site) et poser `TURNSTILE_SECRET_KEY` dans Doppler `chimeraflow` (`prd`) : secrets avant code.
+2. Déployer l'API avec ce code (drapeau absent : aucun changement).
+3. Déployer le site avec `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (le widget s'affiche, le jeton est envoyé et ignoré tant que le drapeau est inactif).
+4. Vérifier la connexion manuellement, puis poser `TURNSTILE_ENFORCE=true` et redémarrer l'API. Retour arrière : retirer le drapeau.
+- Avant l'étape 4 : le workflow `smoke-prod` (secrets `SMOKE_EMAIL`, `SMOKE_PASSWORD`) appelle `POST /api/v1/auth/login` sans navigateur, donc sans jeton ; il sera refusé (403) dès que le drapeau est actif. Décision à prendre avec le propriétaire (par exemple faire passer `smoke-prod` par un jeton Bearer émis autrement). Les jurés qui passent par le site obtiennent le jeton via le widget.
+- Aucun réglage de zone `linguasolution.com` qui touche ces hôtes avant la fin du concours.
+- Limitation de débit par IP sur la connexion : déjà présente (`RATE_LIMIT_LOGIN_PER_IP`, `backend/api/rate_limit.py`).ôté backend ; créer le widget Turnstile et poser ses clés dans Doppler `chimeraflow`.
 - Limitation de débit par IP sur la connexion, sans toucher à l'API ni au MCP (clients non interactifs).
 - Aucun réglage de zone `linguasolution.com` qui touche ces hôtes avant la fin du concours.
 
@@ -496,6 +505,6 @@ Constaté le 2026-12-16 par lecture du code et des noms de variables Doppler (au
 - API appelées par les apps mobiles ou par d'autres services (aucun challenge interactif possible) : limitation de débit par IP sans challenge, seulement après avoir relevé les IP de sortie ;
 - crawlers légitimes : tant que leur liste n'est pas établie, aucune règle sur le score de bot ni sur les user-agents.
 
-**Règle.** Tout nouveau formulaire public exige Turnstile avec vérification serveur `siteverify` en fail-closed : en production, un secret absent, un jeton absent, un jeton refusé ou une panne de vérification refusent la requête. La clé de site et le secret viennent de Doppler, jamais du dépôt.
+**Règle.** Tout nouveau formulaire public exige Turnstile avec vérification serveur `siteverify` en fail-closed : en production, un secret absent, un jeton absent, un jeton refusé ou une panne de vérification refusent la requête. La clé de site et le secret viennent de Doppler, jamais du dépôt. Dans ce dépôt, la règle ne s'applique en production qu'une fois `TURNSTILE_ENFORCE=true` posé (concours).
 
 **Cloudflare, état au 2026-12-16.** Audit et règles non faits : `CF_API_TOKEN_E` n'est valide qu'entre le 2026-12-16T23:00Z et le 2026-12-17T22:59Z, Cloudflare le refuse avant (403 `Invalid access token`). Reprise : lancer `.cloudflare-backup\bots\audit-cf-bots.ps1` (racine du workspace, lecture seule), puis poser les règles listées dans `docs/audit-bots-cloudflare-2026-12-15.md` (racine du workspace). `TURNSTILE_ENFORCE` ne passe à `true` en production qu'une fois le widget déployé sur le web et sur le mobile.

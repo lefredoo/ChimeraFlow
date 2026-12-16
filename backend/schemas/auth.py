@@ -1,7 +1,7 @@
 """
 Pydantic schemas of the authentication endpoints
 """
-from typing import Literal
+from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -13,6 +13,8 @@ class LoginRequest(BaseModel):
 
     email: str = Field(min_length=1, max_length=254)
     password: str = Field(min_length=1, max_length=256)
+    # Cloudflare Turnstile token. Read only when TURNSTILE_ENFORCE is on; otherwise ignored.
+    turnstile_token: Optional[str] = Field(default=None, max_length=2048)
 
 
 class TokenResponse(BaseModel):

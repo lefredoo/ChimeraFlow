@@ -1,14 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { DASHBOARD_PATH } from "../lib/routes";
 import { DEMO_LOGIN_EMAIL, DEMO_LOGIN_PASSWORD } from "../lib/demo-credentials";
 import type { MessageKey } from "../lib/i18n";
+import { TURNSTILE_LOGIN_ACTION, TURNSTILE_SITE_KEY } from "../lib/turnstile";
 import type { LoginResult } from "../lib/services/auth-service";
 import { useAuth } from "./auth-provider";
 import { useI18n } from "./locale-provider";
+import { TurnstileWidget, type TurnstileWidgetHandle } from "./turnstile-widget";
 
 function errorMessage(
   result: Exclude<LoginResult, { state: "success" }>,
@@ -18,6 +20,7 @@ function errorMessage(
     invalid_credentials: "login.error.invalid",
     unreachable: "login.error.unreachable",
     error: "login.error.generic",
+    verification_failed: "login.error.verification",
   };
   if (result.state === "rate_limited") {
     return result.retryAfterSeconds === undefined
@@ -42,6 +45,9 @@ export function DemoLoginButton({ compact = false }: Readonly<{ compact?: boolea
   const ids = useId();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // Only used when NEXT_PUBLIC_TURNSTILE_SITE_KEY is set; otherwise nothing changes
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileWidgetHandle>(null);
 
   useEffect(() => {
     if (state.status === "authenticated") {
@@ -54,10 +60,20 @@ export function DemoLoginButton({ compact = false }: Readonly<{ compact?: boolea
     if (submitting) {
       return;
     }
+    if (TURNSTILE_SITE_KEY !== undefined && turnstileToken === null) {
+      // The check has not finished (or failed to load): do not send a request that would be refused
+      setError(t("login.error.verification"));
+      return;
+    }
     setSubmitting(true);
     setError("");
-    const result = await signIn(DEMO_LOGIN_EMAIL, DEMO_LOGIN_PASSWORD);
+    const result =
+      TURNSTILE_SITE_KEY === undefined || turnstileToken === null
+        ? await signIn(DEMO_LOGIN_EMAIL, DEMO_LOGIN_PASSWORD)
+        : await signIn(DEMO_LOGIN_EMAIL, DEMO_LOGIN_PASSWORD, turnstileToken);
     setSubmitting(false);
+    // Turnstile tokens are single-use: ask for a fresh one after every attempt
+    turnstileRef.current?.reset();
     if (result.state !== "success") {
       setError(errorMessage(result, t));
     }
@@ -75,6 +91,14 @@ export function DemoLoginButton({ compact = false }: Readonly<{ compact?: boolea
       >
         {submitting ? t("login.submitting") : t("login.demo.button")}
       </button>
+      {TURNSTILE_SITE_KEY !== undefined && (
+        <TurnstileWidget
+          ref={turnstileRef}
+          siteKey={TURNSTILE_SITE_KEY}
+          action={TURNSTILE_LOGIN_ACTION}
+          onToken={setTurnstileToken}
+        />
+      )}
       {/* Always mounted: a live region must exist before its text changes to be announced */}
       {!compact && (
         <p id={errorId} className="form-error" role="alert">

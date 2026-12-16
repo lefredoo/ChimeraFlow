@@ -47,6 +47,8 @@ for _name in (
     "ALERT_EMAIL_COOLDOWN_SECONDS",
     "RATE_LIMIT_NL_PER_IP",  # unset: the derived default is what test_rate_limit.py checks
     "RATE_LIMIT_LOGIN_PER_IP",  # unset: the derived default is what test_auth.py checks
+    "TURNSTILE_ENFORCE",  # the flag is set per test (monkeypatch), never from the environment
+    "TURNSTILE_SECRET_KEY",
 ):
     os.environ.pop(_name, None)
 

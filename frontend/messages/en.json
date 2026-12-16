@@ -245,6 +245,7 @@
   "login.error.rateLimitedNoDelay": "Too many attempts. Try again in a moment.",
   "login.error.unreachable": "The server is unreachable. Check your connection.",
   "login.error.generic": "Sign-in failed. Try again.",
+  "login.error.verification": "Verification failed. Reload the page and try again.",
   "dashboard.meta.title": "Dashboard - ChimeraFlow",
   "landing.title": "Your files talk. ChimeraFlow makes them answer.",
   "landing.tagline": "The Excel price list, the Access stock database, WhatsApp orders and Mobile Money payments, stitched into one correlated view.",

@@ -13,7 +13,7 @@ export type AuthState =
 
 interface AuthContextValue {
   state: AuthState;
-  signIn: (email: string, password: string) => Promise<LoginResult>;
+  signIn: (email: string, password: string, turnstileToken?: string) => Promise<LoginResult>;
   signOut: () => void;
 }
 
@@ -49,8 +49,9 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
     };
   }, []);
 
-  const signIn = useCallback(async (email: string, password: string): Promise<LoginResult> => {
-    const result = await login(email, password);
+  const signIn = useCallback(async (email: string, password: string, turnstileToken?: string): Promise<LoginResult> => {
+    const result =
+      turnstileToken === undefined ? await login(email, password) : await login(email, password, undefined, turnstileToken);
     if (result.state === "success") {
       saveSession(result.session);
       setState({ status: "authenticated", email: result.session.email });

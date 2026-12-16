@@ -6,6 +6,7 @@ export type LoginResult =
   | { state: "success"; session: Session }
   | { state: "invalid_credentials" }
   | { state: "rate_limited"; retryAfterSeconds: number | undefined }
+  | { state: "verification_failed" }
   | { state: "unreachable" }
   | { state: "error" };
 
@@ -46,20 +47,32 @@ function parseRetryAfter(header: string | null): number | undefined {
  * @param email Account email.
  * @param password Account password.
  * @param now Current time in epoch milliseconds (to compute the expiry).
+ * @param turnstileToken Cloudflare Turnstile token. Left out of the request when undefined.
  */
-export async function login(email: string, password: string, now: number = Date.now()): Promise<LoginResult> {
+export async function login(
+  email: string,
+  password: string,
+  now: number = Date.now(),
+  turnstileToken?: string,
+): Promise<LoginResult> {
   let response: Response;
   try {
     response = await fetch(`${API_URL}/api/v1/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify(
+        turnstileToken === undefined ? { email, password } : { email, password, turnstile_token: turnstileToken },
+      ),
     });
   } catch {
     return { state: "unreachable" };
   }
   if (response.status === 401) {
     return { state: "invalid_credentials" };
+  }
+  if (response.status === 403) {
+    // turnstile_required / turnstile_failed: the bot check was missing or refused
+    return { state: "verification_failed" };
   }
   if (response.status === 429) {
     return { state: "rate_limited", retryAfterSeconds: parseRetryAfter(response.headers.get("Retry-After")) };

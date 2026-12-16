@@ -309,6 +309,27 @@ AUTH_TOKEN_SECRET = _require_auth_secret()
 DEMO_LOGIN_EMAIL = normalize_email(_require_non_empty("DEMO_LOGIN_EMAIL", "Email of the demo account"))
 DEMO_LOGIN_PASSWORD_HASH = _require_password_hash()
 
+
+def _optional_flag(name: str) -> bool:
+    """Parse an optional boolean flag: unset or empty is False, `true`/`false` otherwise.
+
+    Raises:
+        ValueError: If the variable is set to anything but `true` or `false`.
+    """
+    value = optional_env(name)
+    if value is None:
+        return False
+    lowered = value.strip().lower()
+    if lowered not in ("true", "false"):
+        raise ValueError(f"Environment variable '{name}' must be 'true' or 'false', got '{value}'")
+    return lowered == "true"
+
+
+# Cloudflare Turnstile on the login. Off unless TURNSTILE_ENFORCE=true, so the code changes no
+# behavior until the flag is set. When on in production, a missing secret refuses every login.
+TURNSTILE_ENFORCE = _optional_flag("TURNSTILE_ENFORCE")
+TURNSTILE_SECRET_KEY = optional_env("TURNSTILE_SECRET_KEY")
+
 # LiteLLM NL->rule conversion (optional: the feature is disabled unless the
 # API key, proxy URL, model and budget are all set)
 LITELLM_API_KEY = optional_env("LITELLM_API_KEY")

@@ -18,6 +18,16 @@ Chronological history of architectural and technical decisions.
 
 ---
 
+## [2026-12-17] Turnstile sur la connexion, derrière le drapeau TURNSTILE_ENFORCE (inactif par défaut)
+
+**Context**: Le propriétaire veut Turnstile sur tous les sites et applications. Le concours est en cours et `main` est gelé : l'ajout du code ne doit rien changer en production.
+**Decision**: Vérification `siteverify` fail-closed (`backend/auth/turnstile.py`) sur `POST /api/v1/auth/login` uniquement, widget dans `DemoLoginButton`. Actif seulement si `TURNSTILE_ENFORCE=true` côté API ; sans clé de site, le site n'envoie aucun jeton. Le champ `turnstile_token` est optionnel dans `LoginRequest`.
+**Alternatives rejected**: protéger toute l'API et le MCP (clients non interactifs, jurés et `smoke-prod` bloqués) ; activer sans drapeau (changerait la production au dégel de `main`) ; secret de contournement pour `smoke-prod` (à décider avec le propriétaire avant d'activer le drapeau).
+**Consequences**: Avant `TURNSTILE_ENFORCE=true`, `smoke-prod` doit disposer d'un autre moyen d'obtenir un jeton Bearer. Ordre de mise en service dans `AGENTS.md` (« Trafic de bots et Turnstile »).
+**AGENTS.md rule concerned**: Règle Turnstile (formulaire public : vérification serveur fail-closed), §7 (pas de valeur par défaut de configuration : drapeau booléen strict).
+
+---
+
 ## [2026-12-04] Page d'accueil publique, tableau de bord sur /dashboard, login réduit au bouton démo
 
 **Context**: La racine `/` était le tableau de bord derrière authentification : un visiteur non connecté ne voyait jamais ce que fait l'outil. Le propriétaire veut une page d'accueil qui explique le produit (mini-FAQ), le logo en haut à gauche, et un écran de connexion réduit au seul bouton « Entrer dans la démo ».

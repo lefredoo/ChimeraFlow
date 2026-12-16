@@ -245,6 +245,7 @@
   "login.error.rateLimitedNoDelay": "Trop de tentatives. Réessayez dans un instant.",
   "login.error.unreachable": "Le serveur est injoignable. Vérifiez votre connexion.",
   "login.error.generic": "La connexion a échoué. Réessayez.",
+  "login.error.verification": "La vérification a échoué. Rechargez la page et réessayez.",
   "dashboard.meta.title": "Tableau de bord - ChimeraFlow",
   "landing.title": "Vos fichiers parlent. ChimeraFlow les fait se répondre.",
   "landing.tagline": "L'Excel des tarifs, la base Access du stock, les commandes WhatsApp et les paiements Mobile Money, rapprochés dans une seule vue.",
